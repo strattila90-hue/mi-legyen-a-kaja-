@@ -656,3 +656,5 @@ dialog#kbd.kbfull{height:88dvh}
 .tvmh,.tvmf{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.tvmf{margin-top:4px}
 .tvm.over .bar b{background:repeating-linear-gradient(90deg,var(--red) 0 10px,#ff7a5c 10px 12px)}
 #tvfit{margin-top:10px}
+.tvfr{color:var(--ok2);font-weight:700}
+.tvch{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.tvch .chip{padding:5px 2px;font-size:15px;text-align:center}
