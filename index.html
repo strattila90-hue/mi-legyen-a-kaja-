@@ -93,6 +93,7 @@
 
   <!-- BOLT -->
 <main id="v-shop" hidden>
+    <section class="card" id="wkshop"></section>
     <section class="card">
       <h2><span class="ic" id="i-cart2"></span>Bevásárlólista</h2>
       <div class="row">
@@ -107,7 +108,6 @@
       <div id="stot"></div><div id="mxshop"></div>
       <div class="btns" id="sbtns"></div>
     </section>
-    <section class="card" id="wkshop"></section>
     <details class="card fold" id="vkit">
       <summary><h2><span class="ic" data-i="can"></span>Vészhelyzeti készlet</h2></summary>
       <div id="vkitb"></div>
@@ -196,6 +196,8 @@
       <summary><h2><span class="ic" id="i-gear"></span>Az app: megjelenés, frissítés</h2></summary>
       <label for="theme">Megjelenés</label>
       <select id="theme"><option value="auto">Telefon beállítása szerint</option><option value="light">Világos</option><option value="dark">Sötét (éjszakai büfé)</option><option value="night">Este magától sötét (19–7 óra)</option></select>
+      <label for="pxres">Pixel-felbontás</label>
+      <select id="pxres"><option value="1">Klasszikus (12×12, kockás)</option><option value="2">Finom (24×24, simított)</option><option value="4">Extra finom (48×48)</option></select>
       <div class="btns">
         <button class="btn" id="upd" type="button">Frissítés keresése</button>
         <button class="btn" id="inst" type="button">Letöltés a telefonra</button>

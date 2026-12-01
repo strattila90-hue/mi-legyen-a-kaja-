@@ -1,4 +1,4 @@
-var VER="1.32";
+var VER="1.33";
 /* indításkori URL-paraméterek (a sync.js törli őket a címsorból) és platform */
 var BOOTQ=new URLSearchParams(location.search),UA=navigator.userAgent||"";
 var IS_IOS=/iPad|iPhone|iPod/.test(UA)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),IS_IPAD=/iPad/.test(UA)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -554,6 +554,7 @@ document.querySelectorAll("[data-s]").forEach(function(b){b.onclick=function(){v
   if(set.ad+set.te+set.ch+set.to===0)set[k]=1;saveSet();drawAll()}});
 $("basics").onclick=function(e){var b=e.target.closest("[data-b]");if(!b)return;var n=b.dataset.b,i=set.basics.indexOf(n);if(i>=0)set.basics.splice(i,1);else set.basics.push(n);saveSet();drawAll()};
 $("theme").onchange=function(){set.theme=this.value;saveSet();applyTheme()};
+$("pxres").value=String(pxRes());$("pxres").onchange=function(){setPxRes(+this.value);document.querySelectorAll("[data-i]").forEach(function(e){e.innerHTML=ic(e.dataset.i)});drawAll();if(window.CHEF&&CHEF.redraw)CHEF.redraw();toast("Pixel-felbontás: "+this.options[this.selectedIndex].text)};
 $("hh").onclick=function(){showView("set")};
 /* mentés, visszatöltés */
 function dump(){var o={app:"mi-legyen-a-kaja",ver:VER,date:new Date().toISOString(),data:{}};

@@ -184,8 +184,9 @@ var PX=["....KKKKKK......","..KKWWWWWWKK....",".KWWWWWWWWWWK...",".KWWWWWWWWWwK.
 ".KSSESSSSESSK...",".KSSSSSSSSSSK...",".KSsMMMMMMsSK...","..KSSSOOSSSK....","...KKSSSSKK.....","..KRRRRRRRRK....",".KAAAARRAAAAK...","KSKAAAAAAAAKSK..","KSKAAAAAAAAKSK..",
 ".KKAAAAAAAAKK...","..KAAAAAAAAK....","..KBBBKKBBBK....","..KKKK..KKKK...."];
 var COL={K:"#3a2016",W:"#ffffff",w:"#d9d0c4",S:"#f5c08a",s:"#d9935a",E:"#3a2016",M:"#7a4a24",O:"#a3281a",R:"#e4472b",A:"#fff4dc",B:"#2fb5a8"};
-function sprite(){var o='<svg class="chef-svg" viewBox="0 0 14 21" width="49" height="74" shape-rendering="crispEdges" aria-hidden="true">';
-  PX.forEach(function(r,y){for(var x=0;x<r.length;x++){var c=r[x];if(c===".")continue;var cls=c==="E"?' class="ce"':c==="O"?' class="cm"':"";o+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+COL[c]+'"'+cls+"/>"}});
+function sprite(){var f=window.pxRes?pxRes():1,g=window.pxGrid?pxGrid(PX,f):PX,u=1/f,o='<svg class="chef-svg" viewBox="0 0 14 21" width="49" height="74" shape-rendering="crispEdges" aria-hidden="true">';
+  g.forEach(function(r,y){var x=0;while(x<r.length){var c=r[x];if(c==="."){x++;continue}var s=x;while(x<r.length&&r[x]===c)x++;
+    var cls=c==="E"?' class="ce"':c==="O"?' class="cm"':"";o+='<rect x="'+(s*u)+'" y="'+(y*u)+'" width="'+((x-s)*u)+'" height="'+u+'" fill="'+COL[c]+'"'+cls+"/>"}});
   return o+'<rect class="cmo" x="6" y="11" width="2" height="1" fill="#3a2016"/></svg>'}
 
 var W,B,BT,BA,hideT=null,typeT=null;
@@ -391,6 +392,6 @@ function init(){build();wrapOpen();
   document.querySelectorAll("dialog").forEach(function(d){new MutationObserver(function(){onDialog(d)}).observe(d,{attributes:true,attributeFilter:["open"]})});
   drawSet();lastView=curView();S.seen[lastView]=S.seen[lastView]||0;
   if(S.on&&!S.mini&&auto())setTimeout(greet,1200)}
-window.CHEF={say:say,joke:joke,tip:tip,read:readNow,tipFor:tipFor,command:command,state:function(){return S}};
+window.CHEF={redraw:function(){var c=$("chef");if(c)c.innerHTML=sprite()},say:say,joke:joke,tip:tip,read:readNow,tipFor:tipFor,command:command,state:function(){return S}};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();

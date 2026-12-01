@@ -523,12 +523,22 @@ pen:[
 "............"]
 };
 var SPC={};
-function spr(name,cls){
-  if(SPC[name+"|"+(cls||"")])return SPC[name+"|"+(cls||"")];
-  var g=SPR[name]||SPR.jar,o="";
+/* v1.33: nagyobb pixel-felbontás. A 12x12-es rácsokat Scale2x (EPX) eljárással 24x24-re (vagy kétszer: 48x48-ra) bontjuk:
+   a lépcsős átlós körvonalak kisimulnak, de a kép pixel art marad. Beállítás: kaja.pxres (1, 2 vagy 4), alapból 2. */
+function pxRes(){try{var v=+localStorage.getItem("kaja.pxres");return v===1||v===4?v:2}catch(e){return 2}}
+function setPxRes(v){try{localStorage.setItem("kaja.pxres",String(v))}catch(e){}for(var k in SPC)delete SPC[k]}
+function scale2x(g){var h=g.length,w=0,y,x,o=[];for(y=0;y<h;y++)w=Math.max(w,g[y].length);
+  function at(x,y,d){if(y<0||y>=h||x<0||x>=w)return d;return g[y][x]||"."}
+  for(y=0;y<h;y++){var r0="",r1="";for(x=0;x<w;x++){var P=at(x,y,"."),A=at(x,y-1,P),B=at(x+1,y,P),C=at(x-1,y,P),D=at(x,y+1,P);
+      r0+=(C===A&&C!==D&&A!==B?A:P)+(A===B&&A!==C&&B!==D?B:P);r1+=(D===C&&D!==B&&C!==A?C:P)+(B===D&&B!==A&&D!==C?D:P)}
+    o.push(r0,r1)}return o}
+function pxGrid(g,f){f=f||pxRes();var o=g;if(f>=2)o=scale2x(o);if(f>=4)o=scale2x(o);return o}
+function spr(name,cls){var f=pxRes(),ck=name+"|"+(cls||"")+"|"+f;
+  if(SPC[ck])return SPC[ck];
+  var g=pxGrid(SPR[name]||SPR.jar,f),o="",u=1/f;
   for(var y=0;y<g.length;y++){var row=g[y],x=0;
     while(x<row.length){var ch=row[x];if(ch==="."){x++;continue}
       var s=x;while(x<row.length&&row[x]===ch)x++;
-      o+='<rect x="'+s+'" y="'+y+'" width="'+(x-s)+'" height="1" fill="'+PAL[ch]+'"/>'}}
-  return SPC[name+"|"+(cls||"")]='<svg class="px'+(cls?" "+cls:"")+'" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">'+o+"</svg>";
+      o+='<rect x="'+(s*u)+'" y="'+(y*u)+'" width="'+((x-s)*u)+'" height="'+u+'" fill="'+PAL[ch]+'"/>'}}
+  return SPC[ck]='<svg class="px'+(cls?" "+cls:"")+'" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">'+o+"</svg>";
 }
