@@ -1,4 +1,4 @@
-var VER="1.36";
+var VER="1.37";
 /* indításkori URL-paraméterek (a sync.js törli őket a címsorból) és platform */
 var BOOTQ=new URLSearchParams(location.search),UA=navigator.userAgent||"";
 var IS_IOS=/iPad|iPhone|iPod/.test(UA)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),IS_IPAD=/iPad/.test(UA)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -16,7 +16,8 @@ function ft(n){return Math.round(n).toLocaleString("hu-HU")+" Ft"}
 function uid(p){return p+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36)}
 function ic(n){return spr(n)}
 var K={items:"kaja.raktar.v1",bud:"kaja.keret.v1",exps:"kaja.kiadas.v1",meals:"kaja.naplo.v1",set:"kaja.beall.v1",rec:"kaja.recept.v1",shop:"kaja.lista.v1",price:"kaja.ar.v1",prod:"kaja.termek.v1"};
-function ld(k,d){try{var r=localStorage.getItem(k);if(r!=null)return JSON.parse(r)}catch(e){}return d}
+/* v1.37: sérült vagy más típusú mentésnél (pl. tömb helyett objektum) az alapérték számít */
+function ld(k,d){try{var r=localStorage.getItem(k);if(r!=null){var v=JSON.parse(r);if(d!=null&&(v===null||typeof v!==typeof d||Array.isArray(v)!==Array.isArray(d)))return d;return v}}catch(e){}return d}
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v));if(window.SYNC)SYNC.push(k,v);return true}catch(e){toast("Nem sikerült menteni. Tele a tárhely?");return false}}
 var toastT=null;
 function toast(msg,act,fn){var t=$("toast");t.innerHTML="<span>"+esc(msg)+"</span>"+(act?'<button type="button">'+esc(act)+"</button>":"");t.hidden=false;
@@ -60,7 +61,7 @@ var DEFSET={ad:2,te:0,ch:0,to:0,basics:["Só","Fekete bors"],theme:"auto",lastBa
 var set=Object.assign({},DEFSET,ld(K.set,{}));
 var items,bud=ld(K.bud,null),exps=ld(K.exps,[]),meals=ld(K.meals,[]),ownRec=ld(K.rec,[]),shop=ld(K.shop,[]);
 function demo(){return [["Tojás",6,"db","fridge",2],["Tej",1,"l","fridge",1],["Sajt",200,"g","fridge",5],["Sárgarépa",400,"g","fridge",8],["Paradicsom",3,"db","fridge",3],["Kenyér",1,"db","pantry",3],["Vaj",200,"g","fridge",20],["Rizs",1,"kg","pantry",240]].map(function(a,i){return{id:"d"+i,n:a[0],q:a[1],u:a[2],loc:a[3],exp:plus(a[4])}})}
-items=ld(K.items,null)||demo();
+items=ld(K.items,null);if(!Array.isArray(items))items=demo();
 function saveItems(){sv(K.items,items)}
 function saveSet(){sv(K.set,set)}
 function portions(){return Math.max(0.25,set.ad+set.te+set.ch*0.5+set.to*0.25)}

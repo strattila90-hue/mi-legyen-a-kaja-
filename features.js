@@ -631,7 +631,7 @@ function BADGES(){var cats={},wm=weekMeals();wm.forEach(function(m){cats[m.cat]=
     ["menu","Előrelátó","Készíts heti menüt","book",!!menu],["kidpick","Kis kukta","A gyerek választott vacsorát","heart",!!kid]]}
 function xp(){return meals.length*10+Object.keys(meals.reduce(function(a,m){a[m.n]=1;return a},{})).length*5+ownRec.length*15+waste.sv.length*5+BADGES().filter(function(b){return b[4]}).length*20}
 function level(){var x=xp(),l=Math.floor(Math.sqrt(x/60));return{l:l,name:LEVELS[Math.min(l,LEVELS.length-1)],x:x,next:Math.pow(l+1,2)*60,prev:Math.pow(l,2)*60}}
-function checkBadges(){var seen=ld(KX.badges,null),got=BADGES().filter(function(b){return b[4]}).map(function(b){return b[0]});
+function checkBadges(){var seen=ld(KX.badges,null);if(!Array.isArray(seen))seen=null;var got=BADGES().filter(function(b){return b[4]}).map(function(b){return b[0]});
   if(seen){var nw=got.filter(function(g){return seen.indexOf(g)<0});if(nw.length){var b=BADGES().filter(function(x){return x[0]===nw[0]})[0];toast("Új kitűző: "+b[1]+"! ("+b[2]+")")}}
   try{localStorage.setItem(KX.badges,JSON.stringify(got))}catch(e){}}
 function drawLevel(){var el=$("fxlevel");if(!el)return;var L=level(),p=Math.min(100,(L.x-L.prev)/(L.next-L.prev)*100);

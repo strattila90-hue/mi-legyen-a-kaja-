@@ -11,7 +11,7 @@ var db=null,on=false,applying=false,last=null,unsub=[],status="off",err="",lastS
 function lget(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lset(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
 function cfg(){if(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey)return window.FIREBASE_CONFIG;try{return JSON.parse(lget(CFG_KEY)||"null")}catch(e){return null}}
-function code(){return lget(HAZ_KEY)?JSON.parse(lget(HAZ_KEY)):null}
+function code(){try{var c=JSON.parse(lget(HAZ_KEY)||"null");return typeof c==="string"&&c?c:null}catch(e){return null}}
 function fmtCode(c){return c?c.slice(0,5)+"-"+c.slice(5):""}
 function clean(o){return JSON.parse(JSON.stringify(o))}
 function objVal(k){var v=window[OBJ[k][1]];if(k==="kaja.beall.v1"){var o={};SETF.forEach(function(f){o[f]=v[f]});return o}return v==null?null:v}
