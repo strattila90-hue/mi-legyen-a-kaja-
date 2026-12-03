@@ -540,5 +540,7 @@ function spr(name,cls){var f=pxRes(),ck=name+"|"+(cls||"")+"|"+f;
     while(x<row.length){var ch=row[x];if(ch==="."){x++;continue}
       var s=x;while(x<row.length&&row[x]===ch)x++;
       o+='<rect x="'+(s*u)+'" y="'+(y*u)+'" width="'+((x-s)*u)+'" height="'+u+'" fill="'+PAL[ch]+'"/>'}}
-  return SPC[ck]='<svg class="px'+(cls?" "+cls:"")+'" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">'+o+"</svg>";
+  /* v1.36: egyetlen <img> (adat-URI SVG) a sok <rect> helyett – a receptlista így ~24 000 helyett ~2 000 elem, gyorsabb lapváltás */
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" shape-rendering="crispEdges">'+o+"</svg>";
+  return SPC[ck]='<img class="px'+(cls?" "+cls:"")+'" src="data:image/svg+xml,'+encodeURIComponent(svg)+'" alt="" aria-hidden="true" draggable="false">';
 }
