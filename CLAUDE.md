@@ -6,8 +6,37 @@
 - Az APK-t a `.github/workflows/apk.yml` építi (`apk-latest` kiadás); csak az `android/` mappa vagy a workflow módosításakor fut.
 - A felület nyelve magyar, stílusa retro pixel art.
 - Közös raktár: `sync.js` (Firestore, tételenkénti szinkron, `kaja/{kód}/...`), SDK a `vendor/` mappában, beállítás a `firebase-config.js`-ben. Szinkron-teszthez a service workert blokkolni kell a Playwright kontextusban (`serviceWorkers:"block"`), és a `vendor/firebase-*.js` kéréseket hamis SDK-val kiváltani.
-- Apróséf (`chef.js`, szövegek: `chef-lines.js`): alapból csak kérésre beszél; főzés módban külön beállítás szerint (alapból „Sokat dumál”) magától is.
-- Bővítmények: `features.js` (heti menü, kedvencek, diéta, maradék, szezon/ünnep, főzés mód, bolti mód, vonalkód, blokk-OCR, értesítés, kitűzők, pazarlás, gyerek mód). Az `app.js` csak horgokon (`window.FX`) keresztül hívja. Az OCR a `vendor/ocr/` mappából fut (tesseract.js + magyar nyelv), a service worker nem tárolja előre. Vonalkód: elsődlegesen a böngésző `BarcodeDetector`-a, tartalékként a `vendor/zxing/` (ZXing, Apache-2.0), csak szükség esetén töltődik be. A lejárat/mennyiség élő kamerás olvasása kerettel, több képváltozattal (Otsu, elmosás, pötty-összekötés) megy; kamerateszthez Chromium `--use-fake-device-for-media-stream --use-file-for-fake-video-capture=<fájl>.y4m`.
-- v1.30: `data2.js` (data.js után: új termékek, klasszik magyar, karácsonyi és zsúr-receptek, szakmai „Figyelj erre” pontosítások), `tudas.js` (Konyhai tudástár, `TUDAS`), `unnep.js` (Ünnepi menü és szülinapi zsúrtervező rágcsa-kalkulátorral, konyhai alapok a recept nézetben, `UNNEP.guessLoc` hely-felismerés). A blokkolvasó (`features.js`) tételesen ismer fel (súly-/darabsor, kedvezmény, magyar rövidítések `RCABBR`), helyet és lejáratot javasol, a javításokat a `kajax.rcmap` kulcson tanulja meg.
-- v1.31: `heti.js` (Bolt: heti bevásárlás-javaslat a heti menüből a létszám szerinti adaggal, levonva a teljes készletet; reggeli/uzsonna alapok fejenként). A „Mit főzzek” gomb a Hűtő/Spájz/Fagyasztó fülek fölött van, és mindhárom helyet együtt nézi. Túllépett heti keret villog (összesítő sor és Költség). A `party` jelzésű receptek (italok, partifalatok) nem kerülnek a heti menübe.
-- v1.32: felismerés minden helyzetre (`features.js`). OCR-képváltozatok (`ocrVariant`, `NV`=10): Otsu, pöttyös, helyi (Bradley) küszöb árnyékra/csillanásra, legjobb színcsatorna, gamma, élesítés, dombornyomás (Sobel), vastagítás; fotónál elforgatva is (`FX.ocrRead`, `PHPLAN`/`PHROT`). OCR-módok: csak szám / betűvel / egysoros / ritkás (`ocrSet`). Dátum: hónapnevek 7 nyelven, római hónap, tagolás nélküli (ÉÉÉÉHHNN, NNHHÉÉ), hónap/év, betűközös számok, kulcsszavak sok nyelven; teljes dátumig keres. Vonalkód: GS1 (DataMatrix, QR Digital Link, GS1-128) → lejárat (17/15), súly (310n), térfogat (315n), tétel – `FX.parseGS1`; ZXing változatok (inverz, 90°, globális küszöb, kontraszt, teljes kép), fényerő-figyelés (`lightTip`), GS1-ország (`gsCountry`), többnyelvű termékszótár (`SYN`). Tesztek: szintetikus képek (pöttyös, sötét, inverz, dombornyomott, elforgatott) és rajzolt EAN-13 / DataMatrix a Playwright-ban; a helyes EAN ellenőrzőszámára figyelj.
+- Kódolási minta: minden bővítmény külön fájl, az `app.js` csak horgokon hívja (`window.FX`, `window.MORE`, `window.UI`…). Új funkciót lehetőleg így tegyél be, ne az `app.js`-be.
+- Mentés: `ld(kulcs, alapérték)` – ha a tárolt JSON típusa eltér az alapértéktől (pl. tömb helyett objektum), az alapérték számít (v1.37). Új tárolt adatnál is ezt használd.
+- Új JS fájlnál: `index.html` betöltőlista + `sw.js` `FILES` lista, és emeld a `CACHE`-t.
+
+## Fájlok (betöltési sorrendben, `index.html`)
+
+| Fájl | Mi van benne |
+|---|---|
+| `sprites.js` | pixel art sprite-ok (12×12 rács, `PAL`); a kártyákon adat-URI-s `<img>`-ként jelennek meg, nem inline SVG-ként (v1.36: a Receptek lista DOM-ja 40 000 → 5 000 elem) |
+| `data.js` | termékkészlet (`CATALOG_SRC`: név, kategória, egység, hely f/p/z, eltarthatóság, boltárak) és alap receptek |
+| `data2.js` | bővítés: ünnepi, zsúr- és klasszikus magyar receptek, „Figyelj erre” pontosítások |
+| `tudas.js` | Konyhai tudástár (`TUDAS`) |
+| `scenes.js` | animált raktár-helyszínek (hűtő, spájz, fagyasztó) |
+| `firebase-config.js` | Firebase webes beállítás (nem titok, a szabályok védenek) |
+| `app.js` | `VER`, alap állapot és nézetek (Raktár, Receptek, Bolt, Költség, Napló, Beállít), `ld()` mentés |
+| `sync.js` | közös raktár: Firestore tételenkénti szinkron (`kaja/{kód}/…`: items, shop, meals, exps, recipes) |
+| `features.js` | heti menü, kedvencek, diéta, maradék, szezon/ünnep, főzés mód, bolti mód, vonalkód, blokk-OCR, értesítés, kitűzők, pazarlás, gyerek mód (`window.FX`) |
+| `extras.js` | telepítési útmutató, a készlet értéke forintban |
+| `more.js` | ár-előzmények, költségkeret, havi kimutatás, megosztás, előfőzés, naptár, statisztika, vendégvárás, recept szövegből, napi mentés (`window.MORE`) |
+| `veszkeszlet.js` | vészhelyzeti készlet (72 órás csomag) a Bolt nézetben |
+| `unnep.js` | Ünnepi menü, szülinapi zsúrtervező rágcsa-kalkulátorral, `UNNEP.guessLoc` |
+| `heti.js` | Bevásárlás-tervező a Boltban: pénz, napok (1–31), létszám, étvágy; a heti menüből a készlet levonásával; „Pénzhez igazítás” |
+| `ui.js` | kompakt fejléc, globális kereső, lebegő + gomb, Napló alfülek (`window.UI`) |
+| `chef-lines.js`, `chef.js` | Apróséf és a szövegtára: alapból csak kérésre beszél; főzés módban külön beállítás szerint (alapból „Sokat dumál”) magától is |
+| `vendor/` | Firebase compat SDK, betűk, `ocr/` (tesseract.js + magyar, a SW nem tárolja előre), `zxing/` (csak szükség esetén töltődik) |
+
+`receptek-hu.json`: feltöltött adatfájl (egységek, receptek), a kód jelenleg nem használja.
+
+## Felismerés (`features.js`) – részletek
+
+- Vonalkód: elsődlegesen a böngésző `BarcodeDetector`-a, tartalék a `vendor/zxing/` (Apache-2.0). Kamerateszthez Chromium `--use-fake-device-for-media-stream --use-file-for-fake-video-capture=<fájl>.y4m`.
+- Blokkolvasó: tételes felismerés (súly-/darabsor, kedvezmény, magyar rövidítések `RCABBR`), helyet és lejáratot javasol, a javításokat a `kajax.rcmap` kulcson tanulja.
+- Heti menübe nem kerülnek a `party` jelzésű receptek (italok, partifalatok).
+- OCR-képváltozatok (`ocrVariant`, `NV`=10): Otsu, pöttyös, helyi (Bradley) küszöb árnyékra/csillanásra, legjobb színcsatorna, gamma, élesítés, dombornyomás (Sobel), vastagítás; fotónál elforgatva is (`FX.ocrRead`, `PHPLAN`/`PHROT`). OCR-módok: csak szám / betűvel / egysoros / ritkás (`ocrSet`). Dátum: hónapnevek 7 nyelven, római hónap, tagolás nélküli (ÉÉÉÉHHNN, NNHHÉÉ), hónap/év, betűközös számok, kulcsszavak sok nyelven; teljes dátumig keres. Vonalkód: GS1 (DataMatrix, QR Digital Link, GS1-128) → lejárat (17/15), súly (310n), térfogat (315n), tétel – `FX.parseGS1`; ZXing változatok (inverz, 90°, globális küszöb, kontraszt, teljes kép), fényerő-figyelés (`lightTip`), GS1-ország (`gsCountry`), többnyelvű termékszótár (`SYN`). Tesztek: szintetikus képek (pöttyös, sötét, inverz, dombornyomott, elforgatott) és rajzolt EAN-13 / DataMatrix a Playwright-ban; a helyes EAN ellenőrzőszámára figyelj.
