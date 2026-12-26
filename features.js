@@ -572,12 +572,12 @@ FX.parseReceipt=function(text){var rows=text.split(/\n/).filter(function(x){retu
     pend=null;last=mk(name,price);out.push(last)});
   return{items:out,total:total,shop:shopI}};
 function receipt(){var inp=$("rcfile");inp.value="";inp.click()}
-/* v1.46: fotózás előtt automatikusan megjelenő tájékoztató */
-function receiptInfo(){dlg("rcd",'<div class="q"><b>Akkor tudom beolvasni, ha:</b></div><ul style="margin:8px 0;padding-left:22px">'+
+/* v1.46: fotózás előtt automatikusan megjelenő tájékoztató; v1.47: csak az első 3 fotózásnál */
+function receiptInfo(){var seen=ld("kajax.rcinfo",0);if(seen>=3){receipt();return}dlg("rcd",'<div class="q"><b>Akkor tudom beolvasni, ha:</b></div><ul style="margin:8px 0;padding-left:22px">'+
   ["a blokk <b>ki van simítva</b>, és felülről, egyenesen fotózod","<b>jó a fény</b>, nincs rajta árnyék vagy csillanás","a kép <b>éles</b>: a számokat te is el tudod olvasni","a blokk <b>kitölti a képet</b>, a szélei is látszanak"].map(function(x){return "<li>"+x+"</li>"}).join("")+
   '</ul><div class="warnbox"><b>Nem megy:</b> elmosódott fotó, kifakult vagy összegyűrt blokk, kézzel írt nyugta.</div>'+
   '<div class="q small" style="margin-top:8px">Kb. 50 tételig egy fotó is elég. A hosszabb blokkot több részletben fotózd, átfedés nélkül. Az első használathoz internet kell. Mentés előtt átnézheted és javíthatod a listát.</div>'+
-  '<div class="btns"><button type="button" class="btn g" id="rcgo">📷 Fotózás</button></div>');$("rcgo").onclick=receipt}
+  '<div class="btns"><button type="button" class="btn g" id="rcgo">📷 Fotózás</button></div>');$("rcgo").onclick=function(){sv("kajax.rcinfo",seen+1);receipt()}}
 /* blokk képe: szélesség szerint kb. 1400 px-re méretez, fotónál 2400-ra, hogy a hosszú blokk apró számai is olvashatók legyenek (a hosszú blokk sem zsugorodik olvashatatlanra), szürke, kontraszt */
 function rcPrep(file){return new Promise(function(res,rej){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var k=Math.min(2,(im.width>=2000?2400:1400)/im.width);if(im.height*k>6000)k=6000/im.height;
   var w=Math.round(im.width*k),h=Math.round(im.height*k),c=document.createElement("canvas");c.width=w;c.height=h;var x=c.getContext("2d");x.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
