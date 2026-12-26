@@ -529,6 +529,14 @@ function daysOf(loc,c){if(c)return c.d;return window.UNNEP&&UNNEP.guessDays?UNNE
 /* blokksor: név ... [ÁFA-kód] ár [ÁFA-kód] */
 var RC_PRICE=/(-?\d{1,3}(?:[ .]\d{3})*(?:[.,]\d{1,2})?|-?\d+(?:[.,]\d{1,2})?)\s*(?:ft|huf)?\s*(?:[a-e]\d{0,2}|\d{1,2}%|\*)?\s*$/i;
 var RC_QTY=/(\d+(?:[.,]\d+)?)\s*(kg|db|l|g|x)?\s*[x×*]\s*(\d+(?:[ .]\d{3})?(?:[.,]\d+)?)\s*(?:ft)?\s*(?:\/\s*(kg|db|l))?/i;
+/* v1.43: a kimért súly ellenőrzése: súly × egységár = fizetett ár. Elveszett tizedesvessző (824 kg) vagy egy félreolvasott számjegy (9,824 kg) javítása;
+   ha a leolvasott számjegyek nem hasonlítanak a kiszámolt súlyra, más a hibás (ár, egységár), akkor marad a leolvasott érték. */
+function rcWeight(raw,up,tot){var q=num(raw);if(!/[.,]/.test(raw)&&q>=100)q/=1000;
+  if(!(up>0&&tot>0)||Math.abs(q*up-tot)<=Math.max(3,tot*.01))return q;
+  var g=tot/up*1000,fr=Math.round(q*1000)%1000,near=Math.round((g-fr)/1000)*1000+fr;
+  if(near>0&&Math.abs(near-g)<=1+600/up)return near/1000;
+  var a=String(1e6+Math.round(q*1000)).slice(-5),b=String(1e6+Math.round(g)).slice(-5),df=0;for(var i=0;i<5;i++)if(a[i]!==b[i])df++;
+  return df===1&&g<30000?Math.round(g)/1000:q}
 FX.parseReceipt=function(text){var lines=text.split(/\n/).map(rcClean).filter(Boolean),out=[],total=0,shopI=-1,up=norm(text),pend=null,last=null;
   if(/penny/.test(up))shopI=0;else if(/tesco/.test(up))shopI=1;else if(/lidl/.test(up))shopI=2;
   function mk(name,price){var c=rcLookup(name),q=parseQty(name),it={raw:name,n:c?c.n:name.replace(/\s+\d.*$/,"").replace(/\s+[a-z]$/i,"").slice(0,40),c:c,price:price,cnt:1,
@@ -542,7 +550,7 @@ FX.parseReceipt=function(text){var lines=text.split(/\n/).map(rcClean).filter(Bo
     /* mennyiség-/súlysor: 0,512 kg x 1 990 Ft/kg  vagy  2 x 399 */
     var qm=RC_QTY.exec(n);
     if(qm&&n.replace(qm[0],"").replace(/[^a-z]/g,"").length<4){var qv=num(qm[1]),up2=num(qm[3]),ux=(qm[2]||qm[4]||"").toLowerCase(),tgt=pend||last;
-      var tail=RC_PRICE.exec(n.slice(qm.index+qm[0].length));var tot=tail?num(tail[1]):Math.round(qv*up2);
+      var tail=RC_PRICE.exec(n.slice(qm.index+qm[0].length));if(ux==="kg"||ux==="l"||(qm[4]&&qm[4]!=="db"))qv=rcWeight(qm[1],up2,tail?num(tail[1]):0);var tot=tail?num(tail[1]):Math.round(qv*up2);
       if(pend){last=mk(pend,tot);out.push(last);pend=null;tgt=last}
       if(tgt){if(ux==="kg"||ux==="l"||(qm[4]&&qm[4]!=="db")){tgt.q=qv;tgt.u=ux==="l"||qm[4]==="l"?"l":"kg";tgt.unit={p:up2,u:tgt.u}}
         else{tgt.cnt=Math.max(1,Math.round(qv));if(tgt.u==="db"&&!(tgt.c&&tgt.c.n==="Tojás"&&tgt.q>1))tgt.q=tgt.cnt;else tgt.q=Math.round(tgt.q*tgt.cnt*100)/100}
