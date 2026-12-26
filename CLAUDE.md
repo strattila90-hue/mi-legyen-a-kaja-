@@ -5,7 +5,8 @@
 - Élesítés: a GitHub Pages a `main` ágból szolgálja ki a weboldalt; az Android app (TWA) ezt tölti be, és a service worker magától frissül. Minden kiadásnál emeld a `VER`-t (`app.js`) és a `CACHE` nevét (`sw.js`).
 - Az APK-t a `.github/workflows/apk.yml` építi (`apk-latest` kiadás); csak az `android/` mappa vagy a workflow módosításakor fut.
 - A felület nyelve magyar, stílusa retro pixel art.
-- Közös raktár: `sync.js` (Firestore, tételenkénti szinkron, `kaja/{kód}/...`), SDK a `vendor/` mappában, beállítás a `firebase-config.js`-ben. Szinkron-teszthez a service workert blokkolni kell a Playwright kontextusban (`serviceWorkers:"block"`), és a `vendor/firebase-*.js` kéréseket hamis SDK-val kiváltani.
+- Közös raktár: `sync.js` (Firestore, v1.41 óta minden a `kaja/{kód}/meta` alatt: listánként egy `l_*` dokumentum, tételenként egy mező; a régi gyűjteményekből a `migrate()` hozza át), SDK a `vendor/` mappában, beállítás a `firebase-config.js`-ben. Szinkron-teszthez a service workert blokkolni kell a Playwright kontextusban (`serviceWorkers:"block"`), és a `vendor/firebase-*.js` kéréseket hamis SDK-val kiváltani.
+- Szerver-kapacitás (becslés, nem terheléses teszt): a Firestore ingyenes kerete napi 50 000 olvasás és 20 000 írás. Egy megnyitás legfeljebb 18 olvasás (5 lista + 13 beállítás), a tételek számától függetlenül, így kb. 120–350 aktív család/nap (v1.40-ig kb. 15–80). Egy lista legfeljebb 1 MB lehet. GitHub Pages: kb. 100 GB/hó. Új szinkronizált adatnál ne hozz létre tételenkénti dokumentumot.
 - Kódolási minta: minden bővítmény külön fájl, az `app.js` csak horgokon hívja (`window.FX`, `window.MORE`, `window.UI`…). Új funkciót lehetőleg így tegyél be, ne az `app.js`-be.
 - Mentés: `ld(kulcs, alapérték)` – ha a tárolt JSON típusa eltér az alapértéktől (pl. tömb helyett objektum), az alapérték számít (v1.37). Új tárolt adatnál is ezt használd.
 - Új JS fájlnál: `index.html` betöltőlista + `sw.js` `FILES` lista, és emeld a `CACHE`-t.
@@ -29,7 +30,7 @@ Andrej Karpathy megfigyelései alapján (multica-ai/andrej-karpathy-skills), ehh
 | `scenes.js` | animált raktár-helyszínek (hűtő, spájz, fagyasztó) |
 | `firebase-config.js` | Firebase webes beállítás (nem titok, a szabályok védenek) |
 | `app.js` | `VER`, alap állapot és nézetek (Raktár, Receptek, Bolt, Költség, Napló, Beállít), `ld()` mentés |
-| `sync.js` | közös raktár: Firestore tételenkénti szinkron (`kaja/{kód}/…`: items, shop, meals, exps, recipes) |
+| `sync.js` | közös raktár: Firestore szinkron (`kaja/{kód}/meta`: `l_items`, `l_shop`, `l_meals`, `l_exps`, `l_recipes` + beállítások) |
 | `features.js` | heti menü, kedvencek, diéta, maradék, szezon/ünnep, főzés mód, bolti mód, vonalkód, blokk-OCR, értesítés, kitűzők, pazarlás, gyerek mód (`window.FX`) |
 | `extras.js` | telepítési útmutató, a készlet értéke forintban |
 | `more.js` | ár-előzmények, költségkeret, havi kimutatás, megosztás, előfőzés, naptár, statisztika, vendégvárás, recept szövegből, napi mentés (`window.MORE`) |
