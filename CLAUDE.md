@@ -39,6 +39,7 @@ Andrej Karpathy megfigyelései alapján (multica-ai/andrej-karpathy-skills), ehh
 | `ui.js` | kompakt fejléc, globális kereső, lebegő + gomb, Napló alfülek (`window.UI`) |
 | `chef-lines.js`, `chef.js` | Apróséf és a szövegtára: alapból csak kérésre beszél; főzés módban külön beállítás szerint (alapból „Sokat dumál”) magától is |
 | `nativ.js` | nagyítás tiltása iOS-en, teljes képernyő a telepített Android appban |
+| `bemutato/` | képes bemutató és letöltőoldal (önálló oldal, az app nem tölti be, a SW nem tárolja előre) |
 | `vendor/` | Firebase compat SDK, betűk, `ocr/` (tesseract.js + magyar, a SW nem tárolja előre), `zxing/` (csak szükség esetén töltődik) |
 
 `receptek-hu.json`: feltöltött adatfájl (egységek, receptek), a kód jelenleg nem használja.
