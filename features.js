@@ -572,6 +572,12 @@ FX.parseReceipt=function(text){var rows=text.split(/\n/).filter(function(x){retu
     pend=null;last=mk(name,price);out.push(last)});
   return{items:out,total:total,shop:shopI}};
 function receipt(){var inp=$("rcfile");inp.value="";inp.click()}
+/* v1.46: fotózás előtt automatikusan megjelenő tájékoztató */
+function receiptInfo(){dlg("rcd",'<div class="q"><b>Akkor tudom beolvasni, ha:</b></div><ul style="margin:8px 0;padding-left:22px">'+
+  ["a blokk <b>ki van simítva</b>, és felülről, egyenesen fotózod","<b>jó a fény</b>, nincs rajta árnyék vagy csillanás","a kép <b>éles</b>: a számokat te is el tudod olvasni","a blokk <b>kitölti a képet</b>, a szélei is látszanak"].map(function(x){return "<li>"+x+"</li>"}).join("")+
+  '</ul><div class="warnbox"><b>Nem megy:</b> elmosódott fotó, kifakult vagy összegyűrt blokk, kézzel írt nyugta.</div>'+
+  '<div class="q small" style="margin-top:8px">Kb. 50 tételig egy fotó is elég. A hosszabb blokkot több részletben fotózd, átfedés nélkül. Az első használathoz internet kell. Mentés előtt átnézheted és javíthatod a listát.</div>'+
+  '<div class="btns"><button type="button" class="btn g" id="rcgo">📷 Fotózás</button></div>');$("rcgo").onclick=receipt}
 /* blokk képe: szélesség szerint kb. 1400 px-re méretez, fotónál 2400-ra, hogy a hosszú blokk apró számai is olvashatók legyenek (a hosszú blokk sem zsugorodik olvashatatlanra), szürke, kontraszt */
 function rcPrep(file){return new Promise(function(res,rej){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var k=Math.min(2,(im.width>=2000?2400:1400)/im.width);if(im.height*k>6000)k=6000/im.height;
   var w=Math.round(im.width*k),h=Math.round(im.height*k),c=document.createElement("canvas");c.width=w;c.height=h;var x=c.getContext("2d");x.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
@@ -615,7 +621,7 @@ function reviewReceipt(res){if(rcAcc){res.items=rcAcc.items.concat(res.items);if
       if(c&&si>=0&&it.unit&&punit(c)===it.unit.u){var p=(priceOf(c.n)||c.pr).slice();p[si]=it.unit.p;prices[c.n]=p}});
     sv(RCMAP,mp);sv(K.price,prices);saveItems();var tot=parseFloat($("rctot").value)||0;if(tot>0){exps.push({id:uid("x"),a:tot,n:"Bevásárlás (blokk)",shop:si>=0?SHOPS[si][1]:"",date:today()});sv(K.exps,exps)}
     $("rcd").close();drawAll();toast(n+" termék a raktárba (hűtő "+lc.fridge+", fagyasztó "+lc.freezer+", spájz "+lc.pantry+"), "+ft(tot)+" a kiadásokhoz.")}}
-FX.receipt=receipt;FX.reviewReceipt=reviewReceipt;
+FX.receipt=receiptInfo;FX.reviewReceipt=reviewReceipt;
 
 /* ================= LEJÁRATI ÉRTESÍTÉS ================= */
 var notif=Object.assign({on:0,h:8,last:""},ld(KX.notif,{}));
@@ -704,7 +710,7 @@ function drawRecFx(){var el=$("fxholi");if(el){var h=FX.holiday();el.hidden=!h;i
 FX.draw=function(v){drawToday();if(v==="rec")drawRecFx();if(v==="stat"){drawLevel();drawWaste()}if(v==="set")drawSetFx();writeSW();checkBadges()};
 FX.init=function(){var b=$("fnbc");if(b)b.onclick=scan;$("bcgo").onclick=function(){var raw=$("bcman").value.trim(),g=/[(\/]|^01\d{14}\d/.test(raw)?FX.parseGS1(raw):null,v=g?g.gtin:raw.replace(/\D/g,"");if(v.length>=8){bcAudio();scanBeep();bcStop();gs1Pend=g;lookup(v)}};qtyInit();
   $("dlg").addEventListener("close",function(){lastScan=null});$("feph").onclick=function(){photoOne("exp")};$("fqph").onclick=function(){photoOne("qty")};
-  $("fxshopmode").onclick=shopMode;$("fxrc").onclick=receipt;$("rcd").addEventListener("close",function(){rcAcc=null});
+  $("fxshopmode").onclick=shopMode;$("fxrc").onclick=receiptInfo;$("rcd").addEventListener("close",function(){rcAcc=null});
   $("rcfile").onchange=function(){var f=this.files[0];if(!f)return;dlg("rcd",'<div class="q">Olvasom a blokkot... <b id="rcp">0%</b></div><div class="bar"><b id="rcb" style="width:0%"></b></div><div class="q small" style="margin-top:8px">Első alkalommal pár másodperc, amíg a szövegfelismerő betölt.</div>');
     rcPrep(f).catch(function(){return f}).then(function(img){return FX.ocrText(img,function(p){$("rcp").textContent=p+"%";$("rcb").style.width=p+"%"},"4",img.getContext?rcThou:null)}).then(function(t){reviewReceipt(FX.parseReceipt(t))}).catch(function(e){dlg("rcd",'<div class="warnbox">Nem sikerült beolvasni: '+esc(e.message||e)+"</div>")})};
   checkNotify()};
