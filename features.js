@@ -529,35 +529,42 @@ function daysOf(loc,c){if(c)return c.d;return window.UNNEP&&UNNEP.guessDays?UNNE
 /* blokksor: név ... [ÁFA-kód] ár [ÁFA-kód] */
 var RC_PRICE=/(-?\d{1,3}(?:[ .]\d{3})*(?:[.,]\d{1,2})?|-?\d+(?:[.,]\d{1,2})?)\s*(?:ft|huf)?\s*(?:[a-e]\d{0,2}|\d{1,2}%|\*)?\s*$/i;
 var RC_QTY=/(\d+(?:[.,]\d+)?)\s*(kg|db|l|g|x)?\s*[x×*]\s*(\d+(?:[ .]\d{3})?(?:[.,]\d+)?)\s*(?:ft)?\s*(?:\/\s*(kg|db|l))?/i;
-/* v1.43: a kimért súly ellenőrzése: súly × egységár = fizetett ár. Elveszett tizedesvessző (824 kg) vagy egy félreolvasott számjegy (9,824 kg) javítása;
-   ha a leolvasott számjegyek nem hasonlítanak a kiszámolt súlyra, más a hibás (ár, egységár), akkor marad a leolvasott érték. */
-function rcWeight(raw,up,tot){var q=num(raw);if(!/[.,]/.test(raw)&&q>=100)q/=1000;
-  if(!(up>0&&tot>0)||Math.abs(q*up-tot)<=Math.max(3,tot*.01))return q;
-  var g=tot/up*1000,fr=Math.round(q*1000)%1000,near=Math.round((g-fr)/1000)*1000+fr;
-  if(near>0&&Math.abs(near-g)<=1+600/up)return near/1000;
-  var a=String(1e6+Math.round(q*1000)).slice(-5),b=String(1e6+Math.round(g)).slice(-5),df=0;for(var i=0;i<5;i++)if(a[i]!==b[i])df++;
-  return df===1&&g<30000?Math.round(g)/1000:q}
-FX.parseReceipt=function(text){var lines=text.split(/\n/).map(rcClean).filter(Boolean),out=[],total=0,shopI=-1,up=norm(text),pend=null,last=null;
+/* v1.43–44: a kimért súly ellenőrzése: súly × egységár = fizetett ár. Elveszett tizedesvessző (824 kg), egy félreolvasott számjegy (9,824 kg)
+   és az árból elveszett ezres (1 887 helyett 887) javítása; ha a leolvasott számjegyek nem hasonlítanak a kiszámolt súlyra, marad a leolvasott érték. → [súly, ár] */
+function rcWeight(raw,up,tot){var q=num(raw);if(!/[.,]/.test(raw)&&q>=100)q/=1000;if(!(up>0&&tot>0))return[q,tot];
+  for(var k=0;k<(tot<1000?10:1);k++){var t=tot+k*1000,g=t/up*1000,fr=Math.round(q*1000)%1000,near=Math.round((g-fr)/1000)*1000+fr;
+    if(Math.abs(q*up-t)<=Math.max(1,t*.01))return[q,t];if(near>0&&near<30000&&Math.abs(near-g)<=1+600/up)return[near/1000,t]}
+  g=tot/up*1000;var a=String(1e6+Math.round(q*1000)).slice(-5),b=String(1e6+Math.round(g)).slice(-5),df=0;for(var i=0;i<5;i++)if(a[i]!==b[i])df++;
+  return[df===1&&g<30000?Math.round(g)/1000:q,tot]}
+/* v1.44: az ároszlop: a sor végi szám, ha legalább 3 szóköz választja el a névtől ("SAJT 400G      1 399") */
+var RC_COL=/^(.*\S)\s{3,}(-?\d[\d .,]*)\s*(?:ft|huf)?\s*(?:[a-e]\d{0,2}|\d{1,2}%|\*)?\s*$/i;
+function rcCol(l){var m=RC_COL.exec(l.replace(/[|_~`'"]+/g," "));if(!m)return null;var v=m[2].trim();return{h:rcClean(m[1]),p:/^-?\d{1,3}([ .]\d{3})+(,\d{1,2})?$/.test(v)?num(v.replace(/\./g,"")):num(v)}}
+function rcQty(n){var m=RC_QTY.exec(n);return m&&n.replace(m[0],"").replace(/ft|kg|db/g,"").replace(/[^a-z]/g,"").length<4?m:null}
+FX.parseReceipt=function(text){var rows=text.split(/\n/).filter(function(x){return rcClean(x)}),cols=rows.map(rcCol),lines=rows.map(rcClean),out=[],total=0,shopI=-1,up=norm(text),pend=null,last=null;
   if(/penny/.test(up))shopI=0;else if(/tesco/.test(up))shopI=1;else if(/lidl/.test(up))shopI=2;
   function mk(name,price){var c=rcLookup(name),q=parseQty(name),it={raw:name,n:c?c.n:name.replace(/\s+\d.*$/,"").replace(/\s+[a-z]$/i,"").slice(0,40),c:c,price:price,cnt:1,
       q:q?q.q:(c?defQ(c.u,c.n):1),u:q&&BASE[q.u]?q.u:(c?c.u:"db"),unit:null,ok:!!c};
     if(c&&c.u==="db"&&q){if(q.u==="db")it.q=q.q;else it.q=1;it.u="db"}
     if(c&&c.n==="Tojás"){var e=/(\d+)\s*(db|-?s)\b/.exec(norm(name));it.q=e?+e[1]:10;it.u="db"}
     it.loc=locOf(it.n,c);it.d=daysOf(it.loc,c);return it}
-  lines.forEach(function(l){var n=norm(l);
+  lines.forEach(function(l,li){var n=norm(l),col=cols[li];
     var tm=/(osszesen|fizetendo|vegosszeg|\btotal\b)[^0-9]*([\d\s]+[.,]?\d*)/.exec(n);if(tm){var v=num(tm[2]);if(v>total)total=v;pend=null;return}
     if(RCSKIP.test(n)){pend=null;return}
     /* mennyiség-/súlysor: 0,512 kg x 1 990 Ft/kg  vagy  2 x 399 */
-    var qm=RC_QTY.exec(n);
-    if(qm&&n.replace(qm[0],"").replace(/[^a-z]/g,"").length<4){var qv=num(qm[1]),up2=num(qm[3]),ux=(qm[2]||qm[4]||"").toLowerCase(),tgt=pend||last;
-      var tail=RC_PRICE.exec(n.slice(qm.index+qm[0].length));if(ux==="kg"||ux==="l"||(qm[4]&&qm[4]!=="db"))qv=rcWeight(qm[1],up2,tail?num(tail[1]):0);var tot=tail?num(tail[1]):Math.round(qv*up2);
+    var qm=rcQty(col?norm(col.h):n);
+    if(qm){var qv=num(qm[1]),up2=num(qm[3]),ux=(qm[2]||qm[4]||"").toLowerCase(),tgt=pend||last,wq=ux==="kg"||ux==="l"||(qm[4]&&qm[4]!=="db");
+      var tail=col?[0,col.p]:RC_PRICE.exec(n.slice(qm.index+qm[0].length)),jn=/^(\d+)[ .](\d{3})$/.exec(qm[3]);
+      if(!tail&&jn&&!wq&&qv*jn[1]===+jn[2]){up2=+jn[1];tail=[0,jn[2]]}/* 2 x 399 798: az egységár és az összeg egybeolvadt */
+      var tot=tail?num(tail[1]):0;if(wq){var rw=rcWeight(qm[1],up2,tot);qv=rw[0];tot=rw[1]}else if(tot<1000&&tot===qv*up2%1000)tot=qv*up2;/* elveszett ezres */
+      if(!tail)tot=Math.round(qv*up2);
       if(pend){last=mk(pend,tot);out.push(last);pend=null;tgt=last}
-      if(tgt){if(ux==="kg"||ux==="l"||(qm[4]&&qm[4]!=="db")){tgt.q=qv;tgt.u=ux==="l"||qm[4]==="l"?"l":"kg";tgt.unit={p:up2,u:tgt.u}}
+      if(tgt){if(wq){tgt.q=qv;tgt.u=ux==="l"||qm[4]==="l"?"l":"kg";tgt.unit={p:up2,u:tgt.u}}
         else{tgt.cnt=Math.max(1,Math.round(qv));if(tgt.u==="db"&&!(tgt.c&&tgt.c.n==="Tojás"&&tgt.q>1))tgt.q=tgt.cnt;else tgt.q=Math.round(tgt.q*tgt.cnt*100)/100}
         if(tail&&tot>0)tgt.price=tot}return}
-    var pm=RC_PRICE.exec(n);
+    /* ha a következő sor a mennyiség és a fizetett ár, akkor ez csak név (a végén álló szám kiszerelés: SONKA 100G) */
+    var pm=col?[l.slice(col.h.length),String(col.p)]:cols[li+1]&&rcQty(norm(cols[li+1].h))?null:RC_PRICE.exec(n);
     if(!pm){if(l.replace(/[^a-zA-ZáéíóöőúüűÁÉÍÓÖŐÚÜŰ]/g,"").length>=3)pend=l;return}
-    var price=num(pm[1]);if(Math.abs(price)>=200000){var lt=/(-?\d+(?:[.,]\d{1,2})?)\s*(?:ft|huf)?\s*(?:[a-e]\d{0,2}|\d{1,2}%|\*)?\s*$/i.exec(n);if(lt){pm=lt;price=num(lt[1])}}
+    var price=num(pm[1]);if(Math.abs(price)>=200000||(pm.index>0&&/\d/.test(n[pm.index-1]))){var lt=/(-?\d+(?:[.,]\d{1,2})?)\s*(?:ft|huf)?\s*(?:[a-e]\d{0,2}|\d{1,2}%|\*)?\s*$/i.exec(n);if(lt){pm=lt;price=num(lt[1])}}
     if(price<0||/^-/.test(pm[1].trim())||/kedvezmeny|engedmeny|akcio|kupon|arcsokkentes/.test(n)){if(last&&price<0&&last.price+price>0)last.price+=price;else if(last&&/kedvezmeny|engedmeny|akcio/.test(n)){var dv=Math.abs(price);if(last.price>dv)last.price-=dv}pend=null;return}
     if(!(price>=20&&price<200000)){return}
     var name=l.slice(0,Math.max(0,l.length-pm[0].length)).replace(/[*#]/g,"").replace(/\s+[A-E]\d{0,2}\s*$/,"").trim();
@@ -565,8 +572,8 @@ FX.parseReceipt=function(text){var lines=text.split(/\n/).map(rcClean).filter(Bo
     pend=null;last=mk(name,price);out.push(last)});
   return{items:out,total:total,shop:shopI}};
 function receipt(){var inp=$("rcfile");inp.value="";inp.click()}
-/* blokk képe: szélesség szerint kb. 1400 px-re méretez (a hosszú blokk sem zsugorodik olvashatatlanra), szürke, kontraszt */
-function rcPrep(file){return new Promise(function(res,rej){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var k=Math.min(2,1400/im.width);if(im.height*k>6000)k=6000/im.height;
+/* blokk képe: szélesség szerint kb. 1400 px-re méretez, fotónál 2400-ra, hogy a hosszú blokk apró számai is olvashatók legyenek (a hosszú blokk sem zsugorodik olvashatatlanra), szürke, kontraszt */
+function rcPrep(file){return new Promise(function(res,rej){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){var k=Math.min(2,(im.width>=2000?2400:1400)/im.width);if(im.height*k>6000)k=6000/im.height;
   var w=Math.round(im.width*k),h=Math.round(im.height*k),c=document.createElement("canvas");c.width=w;c.height=h;var x=c.getContext("2d");x.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
   var d=x.getImageData(0,0,w,h),a=d.data,hs=new Array(256).fill(0),i,g;for(i=0;i<a.length;i+=4){g=(a[i]*.3+a[i+1]*.59+a[i+2]*.11)|0;a[i]=g;hs[g]++}
   var n=a.length/4,acc=0,lo=0,hi=255;for(i=0;i<256;i++){acc+=hs[i];if(acc>n*.02){lo=i;break}}acc=0;for(i=255;i>=0;i--){acc+=hs[i];if(acc>n*.02){hi=i;break}}var sc=255/Math.max(1,hi-lo);
@@ -583,6 +590,7 @@ function reviewReceipt(res){if(rcAcc){res.items=rcAcc.items.concat(res.items);if
       '<div class="rcq"><input type="number" step="any" min="0" inputmode="decimal" data-rq="'+k+'" value="'+(Math.round(it.q*1000)/1000)+'" aria-label="Mennyiség"><select data-ru="'+k+'" aria-label="Egység">'+us.map(function(u){return "<option"+(u===it.u?" selected":"")+">"+u+"</option>"}).join("")+'</select><select data-rl="'+k+'" class="rcloc" aria-label="Hová kerül?">'+RCLOC.map(function(l){return '<option value="'+l[0]+'"'+(l[0]===it.loc?" selected":"")+">"+l[1]+"</option>"}).join("")+"</select></div></div><b class=\"price\">"+ft(it.price)+"</b></div>"}).join("")+"</div>";
   o+='<datalist id="rcdl">'+allProds().map(function(c){return '<option value="'+esc(c.n)+'">'}).join("")+"</datalist>";
   if(!res.items.length)o+='<div class="empty">Nem találtam tételeket a képen. Fotózd egyenesen, jó fényben, a blokk töltse ki a képet; hosszú blokkot több részletben.</div>';
+  var isum=res.items.reduce(function(a,x){return a+x.price},0);if(res.total>0&&res.items.length&&Math.abs(isum-res.total)>5)o+='<div class="warnbox">A tételek ára együtt '+ft(isum)+", a blokk végösszege "+ft(res.total)+'. Egy ár vagy tétel hibás lehet, de a kiadásokhoz a végösszeg kerül.</div>';
   o+='<label for="rctot">Végösszeg (Ft)</label><input id="rctot" type="number" inputmode="decimal" value="'+(res.total||res.items.reduce(function(a,x){return a+x.price},0))+'">';
   o+='<div class="btns"><button type="button" class="btn g" id="rcok">Raktárba és kiadásnak</button><button type="button" class="btn p" id="rcmore">+ Következő részlet fotózása</button></div>';dlg("rcd",o);rcSum();
   $("rclist").addEventListener("change",function(e){var t=e.target;if(t.dataset.rn!=null){var k=t.dataset.rn,c=find(t.value.trim());var ls=document.querySelector('[data-rl="'+k+'"]');ls.value=locOf(t.value.trim(),c);if(c){document.querySelector('[data-rk="'+k+'"]').checked=true;var row=t.closest(".rcrow");if(row.classList.contains("unk")){var su=document.querySelector('[data-ru="'+k+'"]');if(!su.querySelector('option[value="'+c.u+'"]')&&[].every.call(su.options,function(o){return o.value!==c.u})){var op=document.createElement("option");op.textContent=c.u;su.appendChild(op)}su.value=c.u;document.querySelector('[data-rq="'+k+'"]').value=defQ(c.u,c.n)}row.classList.remove("unk")}}rcSum()});
