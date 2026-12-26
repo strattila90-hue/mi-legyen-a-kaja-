@@ -545,7 +545,7 @@ FX.parseReceipt=function(text){var rows=text.split(/\n/).filter(function(x){retu
   function mk(name,price){var c=rcLookup(name),q=parseQty(name),it={raw:name,n:c?c.n:name.replace(/\s+\d.*$/,"").replace(/\s+[a-z]$/i,"").slice(0,40),c:c,price:price,cnt:1,
       q:q?q.q:(c?defQ(c.u,c.n):1),u:q&&BASE[q.u]?q.u:(c?c.u:"db"),unit:null,ok:!!c};
     if(c&&c.u==="db"&&q){if(q.u==="db")it.q=q.q;else it.q=1;it.u="db"}
-    if(c&&c.n==="Tojás"){var e=/(\d+)\s*(db|-?s)\b/.exec(norm(name));it.q=e?+e[1]:10;it.u="db"}
+    if(c&&c.n==="Tojás"){var e=/(\d+)\s*(db|-?s)\b/.exec(norm(name));it.q=e&&+e[1]<=60?+e[1]:10;it.u="db"}
     it.loc=locOf(it.n,c);it.d=daysOf(it.loc,c);return it}
   lines.forEach(function(l,li){var n=norm(l),col=cols[li];
     var tm=/(osszesen|fizetendo|vegosszeg|\btotal\b)[^0-9]*([\d\s]+[.,]?\d*)/.exec(n);if(tm){var v=num(tm[2]);if(v>total)total=v;pend=null;return}

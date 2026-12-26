@@ -112,7 +112,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 /* listák */
 .li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:2px dashed var(--bg)}
 .li:last-child{border-bottom:0}
-.li .lt{flex:1;min-width:0;cursor:pointer}
+.li .lt{flex:1;min-width:0;overflow-wrap:anywhere;cursor:pointer}
 .li .ic{width:30px;height:30px;flex:none}
 .li.done .lt{text-decoration:line-through;opacity:.55}
 .dh{font-weight:700;color:var(--muted);margin:12px 0 2px;font-size:17px}
@@ -149,7 +149,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .warnbox{background:#fff0c2;color:#3a2016;border:3px solid var(--line);padding:8px 10px;margin-top:8px;font-size:17px}
 
 /* dialógus */
-dialog{border:4px solid var(--line);padding:16px;width:min(94vw,500px);max-height:88vh;background:var(--panel);color:var(--ink);box-shadow:8px 8px 0 rgba(0,0,0,.35)}
+dialog{overflow-x:hidden;border:4px solid var(--line);padding:16px;width:min(94vw,500px);max-height:88vh;background:var(--panel);color:var(--ink);box-shadow:8px 8px 0 rgba(0,0,0,.35)}
 dialog::backdrop{background:rgba(20,10,30,.6)}
 dialog h3{margin:0;font-family:"KNum","Pixelify Sans",monospace;font-size:24px}
 .dclose{position:sticky;top:0;float:right;margin:-6px -6px 0 8px;width:36px;height:36px;border:3px solid var(--line);background:var(--red);color:#fff;font-weight:700;font-size:22px;cursor:pointer;z-index:2;padding:0}
@@ -266,15 +266,15 @@ dialog.big{width:min(100vw,560px);max-width:100vw;height:100dvh;max-height:100dv
 .mpd{border:3px solid var(--line);background:var(--panel2);padding:6px 8px}
 .mph{font-size:19px;font-weight:700;margin-bottom:4px}
 .mps{display:flex;gap:8px;align-items:center;padding:4px 0;border-top:2px dashed var(--bg)}
-.mpn{flex:1;display:flex;gap:8px;align-items:center;text-align:left;border:0;background:transparent;cursor:pointer;padding:2px 0;color:inherit}
-.mpn .ic{width:32px;height:32px;flex:none}
+.mpn{flex:1;min-width:0;display:flex;gap:8px;align-items:center;text-align:left;border:0;background:transparent;cursor:pointer;padding:2px 0;color:inherit}
+.mpn .ic{width:32px;height:32px;flex:none}.mpn>span:last-child{min-width:0;overflow-wrap:anywhere}
 .ckh{display:flex;align-items:center;gap:10px;font-size:20px;padding-right:44px}.ckh .ic{width:36px;height:36px}.ckh b{flex:1}
 .ckings{margin:10px 0;border:3px solid var(--line);padding:6px 10px;background:var(--panel2)}.ckings summary{cursor:pointer;font-weight:700}
 .ckstep{font-size:clamp(22px,6.2vw,30px);line-height:1.35;margin:18px 2px;font-weight:700;min-height:30vh}
 .cktimer{display:flex;align-items:center;gap:10px;border:3px solid var(--line);background:var(--chip);padding:6px 10px;margin-top:8px}
 .cktimer .pf{font-size:26px;min-width:70px}.cktimer.done{background:var(--red);color:#fff;animation:tw 1s steps(2) infinite}
 .bmrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:3px solid var(--line);background:var(--panel);margin-top:8px;padding:10px;font-size:21px;cursor:pointer;box-shadow:3px 3px 0 var(--sh)}
-.bmrow .ic{width:34px;height:34px;flex:none}.bmrow>span:nth-child(3){flex:1}
+.bmrow .ic{width:34px;height:34px;flex:none}.bmrow>span:nth-child(3){flex:1;min-width:0;overflow-wrap:anywhere}
 .bmrow .ck{width:34px;height:34px}.bmrow.done{opacity:.5}.bmrow.done>span:nth-child(3){text-decoration:line-through}.bmrow.done .ck{background:var(--ok);color:#fff}
 
 .rcrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:2px dashed var(--bg)}
@@ -449,7 +449,7 @@ dialog.big{padding-top:calc(14px + env(safe-area-inset-top,0px))}
 .igben li{margin:4px 0}
 .igbtns .btn{min-height:52px;font-size:19px}
 .igsh{margin-top:14px}
-.fxban.inst{background:#d9f5df;color:#3a2016;align-items:center}
+.fxban.inst{position:relative;background:#d9f5df;color:#3a2016;align-items:center}
 .fxban.inst>span:nth-child(2){flex:1}
 .fxban.inst .small{font-size:15px}
 .fxban.inst .btn{flex:none;min-width:0}
@@ -617,6 +617,9 @@ dialog{box-shadow:8px 8px 0 rgba(0,0,0,.35),inset 0 0 0 2px var(--goldline)}
 .ux-kh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.ux-kh .ic{width:22px;height:22px}
 .ux-ct{margin-bottom:6px;font-size:17px}
 .chips.wrapc{flex-wrap:wrap;overflow:visible}
+/* v1.48: tördelt gombsorban a hosszú felirat is elfér keskeny kijelzőn */
+.chips.wrapc .chip,.chips[style*="flex-wrap"] .chip{max-width:100%;white-space:normal}
+@media (max-width:350px){.tabs{gap:5px}.tabs button.loc{padding-left:3px;padding-right:3px}.tabs .loc .lbl{flex-direction:column;gap:3px}.shop{padding:8px 3px}.shop .sp{font-size:16px}}
 /* blokk: helyek */
 .rcsum{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
 .rcpill{display:inline-flex;align-items:center;gap:5px;border:2px solid var(--line);padding:2px 8px;font-weight:700;font-size:15px;background:var(--panel)}
@@ -662,3 +665,6 @@ dialog#kbd.kbfull{height:88dvh}
 html{touch-action:pan-x pan-y}
 html,body{overscroll-behavior-y:none}
 button,summary,.nav,.sign,.bg,.ic,img{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* v1.48: hosszú, szóköz nélküli terméknév se feszítse szét a raktárt */
+.slot .n{overflow-wrap:break-word}.fxban>span{min-width:0;overflow-wrap:anywhere}.fxban>.ic{flex:none}
+.sv{min-width:0;overflow-wrap:break-word;hyphens:auto}

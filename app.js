@@ -1,4 +1,4 @@
-var VER="1.47";
+var VER="1.48";
 /* indításkori URL-paraméterek (a sync.js törli őket a címsorból) és platform */
 var BOOTQ=new URLSearchParams(location.search),UA=navigator.userAgent||"";
 var IS_IOS=/iPad|iPhone|iPod/.test(UA)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),IS_IPAD=/iPad/.test(UA)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -16,8 +16,8 @@ function ft(n){return Math.round(n).toLocaleString("hu-HU")+" Ft"}
 function uid(p){return p+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36)}
 function ic(n){return spr(n)}
 var K={items:"kaja.raktar.v1",bud:"kaja.keret.v1",exps:"kaja.kiadas.v1",meals:"kaja.naplo.v1",set:"kaja.beall.v1",rec:"kaja.recept.v1",shop:"kaja.lista.v1",price:"kaja.ar.v1",prod:"kaja.termek.v1"};
-/* v1.37: sérült vagy más típusú mentésnél (pl. tömb helyett objektum) az alapérték számít */
-function ld(k,d){try{var r=localStorage.getItem(k);if(r!=null){var v=JSON.parse(r);if(d!=null&&(v===null||typeof v!==typeof d||Array.isArray(v)!==Array.isArray(d)))return d;return v}}catch(e){}return d}
+/* v1.37: sérült vagy más típusú mentésnél (pl. tömb helyett objektum) az alapérték számít; v1.48: az üres (null) listaelemek kimaradnak */
+function ld(k,d){try{var r=localStorage.getItem(k);if(r!=null){var v=JSON.parse(r);if(d!=null&&(v===null||typeof v!==typeof d||Array.isArray(v)!==Array.isArray(d)))return d;if(Array.isArray(v))v=v.filter(function(x){return x!=null});return v}}catch(e){}return d}
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v));if(window.SYNC)SYNC.push(k,v);return true}catch(e){toast("Nem sikerült menteni. Tele a tárhely?");return false}}
 var toastT=null;
 function toast(msg,act,fn){var t=$("toast");t.innerHTML="<span>"+esc(msg)+"</span>"+(act?'<button type="button">'+esc(act)+"</button>":"");t.hidden=false;
@@ -78,7 +78,7 @@ RCATS.forEach(function(c){RCN[c[0]]=c[1]});
 var RICO={leves:"pot",hus:"meat",hal:"fish",foz:"pot",teszta:"pasta",zoldseg:"veg",salata:"salad",szendvics:"sandwich",hidegtal:"platter",hideg:"salad",reggeli:"egg",desszert:"cake",egyeb:"rice"};
 var COLD={salata:1,szendvics:1,hidegtal:1,hideg:1};
 function isCold(r){return !r.meleg&&!!(r.hideg||COLD[r.cat])}
-function allRec(){return BASE_RECIPES.concat(ownRec)}
+function allRec(){return BASE_RECIPES.concat(ownRec.filter(function(r){return r.nev&&Array.isArray(r.hozzavalok)&&Array.isArray(r.lepesek)}))}
 function recById(id){return allRec().filter(function(r){return r.id===id})[0]}
 function isBasic(k){return set.basics.indexOf(k)>=0}
 /* rokon termékek: a fagyasztott vagy más fajta változat is kiváltja az alap hozzávalót */

@@ -65,7 +65,7 @@ function mname(k,short){return new Date(k+"-01T00:00:00").toLocaleDateString("hu
 function drawCostX(){var el=$("mxcost");if(!el)return;var mk=[];for(var i=-5;i<=0;i++)mk.push(mkey(i));
   var v=mk.map(function(k){return sum(k+"-01",k+"-31")}),lim=bud&&bud.m>0?bud.m:0,mxv=Math.max.apply(null,v.concat([lim,1]));
   var now=new Date(),d=now.getDate(),D=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),ms=v[5],proj=d>=3?ms/d*D:0;
-  var bys={};exps.filter(function(x){return x.date.slice(0,7)===mk[5]}).forEach(function(x){var s=x.shop||"Egyéb";bys[s]=(bys[s]||0)+x.a});
+  var bys={};exps.filter(function(x){return (x.date||"").slice(0,7)===mk[5]}).forEach(function(x){var s=x.shop||"Egyéb";bys[s]=(bys[s]||0)+x.a});
   var bk=Object.keys(bys).sort(function(a,b){return bys[b]-bys[a]});
   el.innerHTML='<h2><span class="ic">'+ic("chart")+'</span>Havi költés</h2><div class="mbars">'+mk.map(function(k,i){var h=Math.max(2,v[i]/mxv*100),ov=lim&&v[i]>lim;
       return '<div class="mb'+(i===5?" cur":"")+'"><span class="mbv">'+(v[i]?Math.round(v[i]/1000)+"e":"–")+'</span><span class="mbc">'+(lim?'<i class="mbl" style="bottom:'+(lim/mxv*100)+'%"></i>':"")+'<b style="height:'+h+"%"+(ov?";background:var(--bad)":"")+'"></b></span><small>'+esc(mname(k,true))+"</small></div>"}).join("")+"</div>"+
@@ -116,7 +116,7 @@ function doPrep(){var per=prepPer(),res=[],skip=[];
 /* ================= VENDÉGVÁRÁS ================= */
 var COURSES=[["elo","Előétel, hidegtál",{hidegtal:1,szendvics:1}],["leves","Leves",{leves:1}],["fo","Főétel",{hus:1,hal:1}],["sal","Saláta",{salata:1}],["des","Desszert",{desszert:1}]];
 var OCC=["Vendégség","Születésnap","Névnap","Ünnepi ebéd","Családi ebéd","Buli"];
-function gst(){if(!vendeg)vendeg={n:4,k:0,occ:"Vendégség",date:plus(7),on:{leves:1,fo:1,des:1},pick:{}};vendeg.pick=vendeg.pick||{};vendeg.on=vendeg.on||{};return vendeg}
+function gst(){if(!vendeg||typeof vendeg!=="object")vendeg={n:4,k:0,occ:"Vendégség",date:plus(7),on:{leves:1,fo:1,des:1},pick:{}};vendeg.pick=vendeg.pick||{};vendeg.on=vendeg.on||{};return vendeg}
 function gP(){var g=gst();return portions()+g.n+g.k*0.5}
 function gPick(key,avoid){var co=COURSES.filter(function(c){return c[0]===key})[0],cats=Object.assign({},co[2]);if(key==="fo"&&window.diet&&diet.veg){cats={zoldseg:1,foz:1,teszta:1}}
   var ho=FX&&FX.holiday?FX.holiday():null,L=allRec().filter(function(r){return cats[r.cat]&&!r.mini&&r.id!==avoid&&(!window.kedv||kedv[r.id]!==-1)}).map(check).filter(function(c){return !c.bl});

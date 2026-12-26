@@ -116,7 +116,7 @@ window.drawSync=function(){var st=$("syst"),bt=$("sybtns");if(!st)return;var c=c
     '<div class="q small" style="margin-top:6px">Aki ezt a kódot beírja, ugyanazt a raktárat, listát, recepteket, naplót és kiadásokat látja.</div>';
   bt.innerHTML='<button type="button" class="btn t" id="syshare">Kód küldése a családnak</button><button type="button" class="btn p" id="syleave">Kilépés</button>';
   $("syshare").onclick=function(){var t="Csatlakozz a közös konyhai raktárunkhoz a Mi legyen a kaja? appban! Kód: "+fmtCode(c)+" — vagy nyisd meg: "+link()+" (iPhone-on Safariban: lépésről lépésre megmutatja, hogyan teheted a főképernyőre.)";
-    if(navigator.share)navigator.share({title:"Mi legyen a kaja? – közös raktár",text:t}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast("Kimásolva, küldd el üzenetben.")});else toast(t)};
+    if(navigator.share)navigator.share({title:"Mi legyen a kaja? – közös raktár",text:t}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast("Kimásolva, küldd el üzenetben.")}).catch(function(){toast(t)});else toast(t)};
   $("syleave").onclick=function(){gform("Kilépés a közös raktárból",[{k:"nt",t:"note"}],null,leave,null);$("gs").textContent="Kilépés";$("g_nt").textContent="Ezen a telefonon megmaradnak az adatok, de már nem frissülnek a többiek változásaival. Biztos?"}};
 function askJoin(pre){gform("Csatlakozás közös raktárhoz",[{k:"c",l:"Háztartás kód",t:"text",r:1,v:pre},{k:"nt",t:"note"}],null,function(o){join(o.c)},null);
   $("gs").textContent="Csatlakozás";$("g_nt").textContent="A telefonon lévő adatok összefésülődnek a közös raktárral, semmi nem vész el."}
