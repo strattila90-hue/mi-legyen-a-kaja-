@@ -484,9 +484,9 @@ function qtyInit(){var sl=$("fqs");if(!sl)return;
 var ocrLoaded=null;function loadOcr(){if(window.Tesseract)return Promise.resolve();if(ocrLoaded)return ocrLoaded;
   ocrLoaded=new Promise(function(res,rej){var s=document.createElement("script");s.src="vendor/ocr/tesseract.min.js";s.onload=res;s.onerror=function(){rej(new Error("OCR betöltése sikertelen"))};document.head.appendChild(s)});return ocrLoaded}
 function absUrl(p){return new URL(p,location.href).href}
-FX.ocrText=function(img,prog,psm){return loadOcr().then(function(){return Tesseract.createWorker("hun",1,{workerPath:absUrl("vendor/ocr/worker.min.js"),corePath:absUrl("vendor/ocr/"),langPath:absUrl("vendor/ocr/"),
+FX.ocrText=function(img,prog,psm,after){return loadOcr().then(function(){return Tesseract.createWorker("hun",1,{workerPath:absUrl("vendor/ocr/worker.min.js"),corePath:absUrl("vendor/ocr/"),langPath:absUrl("vendor/ocr/"),
     logger:function(m){if(prog&&m.status==="recognizing text")prog(Math.round(m.progress*100))}})}).then(function(w){var pre=psm?w.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:"1"}).catch(function(){}):Promise.resolve();
-    return pre.then(function(){return w.recognize(img)}).then(function(r){w.terminate();return r.data.text},function(e){w.terminate();throw e})})};
+    return pre.then(function(){return w.recognize(img)}).then(function(r){return after?after(w,img,r.data).catch(function(){return r.data.text}):r.data.text}).then(function(t){w.terminate();return t},function(e){w.terminate();throw e})})};
 function num(s){return parseFloat(String(s).replace(/\s/g,"").replace(",","."))}
 /* v1.30: tételes blokkolvasás – magyar bolti rövidítések, súly- és darabsorok (0,512 kg x 1 990 Ft/kg, 2 x 399),
    kedvezménysorok, ÁFA-kódok; minden tételhez automatikusan hely (hűtő / fagyasztó / spájz) és lejárat.
@@ -578,6 +578,17 @@ function rcPrep(file){return new Promise(function(res,rej){var u=URL.createObjec
   var d=x.getImageData(0,0,w,h),a=d.data,hs=new Array(256).fill(0),i,g;for(i=0;i<a.length;i+=4){g=(a[i]*.3+a[i+1]*.59+a[i+2]*.11)|0;a[i]=g;hs[g]++}
   var n=a.length/4,acc=0,lo=0,hi=255;for(i=0;i<256;i++){acc+=hs[i];if(acc>n*.02){lo=i;break}}acc=0;for(i=255;i>=0;i--){acc+=hs[i];if(acc>n*.02){hi=i;break}}var sc=255/Math.max(1,hi-lo);
   for(i=0;i<a.length;i+=4){g=Math.max(0,Math.min(255,(a[i]-lo)*sc));a[i]=a[i+1]=a[i+2]=g}x.putImageData(d,0,0);res(c)};im.onerror=function(){URL.revokeObjectURL(u);rej(new Error("A kép nem olvasható"))};im.src=u})}
+/* v1.45: lemaradt ezres ("1 399" helyett "399"): ha az ár előtti üres részen számjegy méretű tinta van, azt a darabot nagyítva újraolvassa */
+function rcThou(w,img,d){var x=img.getContext("2d"),L=(d.lines||[]).map(function(l){return{t:l.text,w:l.words}}),todo=[];
+  L.forEach(function(l){for(var i=l.w.length-1;i>0;i--){if(!/^\d{3}$/.test(l.w[i].text))continue;var b=l.w[i].bbox,h=b.y1-b.y0,cw=(b.x1-b.x0)/3,x0=Math.round(Math.max(l.w[i-1].bbox.x1+cw*.5,b.x0-cw*2.6)),W=Math.round(b.x1-x0);
+      if(b.x0-l.w[i-1].bbox.x1<cw*3||h<6)return;
+      var a=x.getImageData(x0,b.y0,W,h).data,n=Math.round(b.x0-cw*.2-x0),mn=255,mx=0,j,y,c0=-1,c1=-1,r0=h,r1=-1;for(j=0;j<a.length;j+=4){if(a[j]<mn)mn=a[j];if(a[j]>mx)mx=a[j]}
+      for(j=0;j<n;j++)for(y=0;y<h;y++)if(a[(y*W+j)*4]<(mn+mx)/2){if(c0<0)c0=j;c1=j;if(y<r0)r0=y;if(y>r1)r1=y}
+      if(c0>=0&&c1-c0<cw*1.4&&r1-r0>h*.6)todo.push({l:l,n:l.w[i].text,x:x0+c0-cw*.5,y:b.y0-h*.35,w:b.x1-x0-c0+cw,h:h*1.7});return}});
+  if(!todo.length)return Promise.resolve(d.text);
+  return todo.reduce(function(p,t){return p.then(function(){var c=document.createElement("canvas"),k=60/t.h;c.width=Math.round(t.w*k)+40;c.height=100;var g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,100);g.drawImage(img,t.x,t.y,t.w,t.h,20,20,t.w*k,60);return w.recognize(c)})
+      .then(function(r){var m=/^(\d{1,2})[ .]*(\d{3})$/.exec(r.data.text.trim());if(m&&m[2]===t.n){var i=t.l.t.lastIndexOf(t.n);t.l.t=t.l.t.slice(0,i)+m[1]+" "+t.l.t.slice(i)}})},w.setParameters({tessedit_pageseg_mode:"7",tessedit_char_whitelist:"0123456789 "}))
+    .then(function(){return L.map(function(l){return l.t.replace(/\n+$/,"")}).join("\n")})}
 var RCLOC=[["fridge","Hűtő"],["freezer","Fagyasztó"],["pantry","Spájz"]],rcAcc=null;
 function rcSum(){var c={fridge:0,freezer:0,pantry:0};document.querySelectorAll("#rclist .rcrow").forEach(function(r){var k=r.dataset.k;if(document.querySelector('[data-rk="'+k+'"]').checked)c[document.querySelector('[data-rl="'+k+'"]').value]++});
   var el=$("rcsum");if(el)el.innerHTML=RCLOC.map(function(l){return '<span class="rcpill '+l[0]+'"><span class="ic">'+ic(l[0]==="fridge"?"fridge":l[0]==="freezer"?"ice":"jar")+"</span>"+l[1]+" <b>"+c[l[0]]+"</b></span>"}).join("")}
@@ -695,7 +706,7 @@ FX.init=function(){var b=$("fnbc");if(b)b.onclick=scan;$("bcgo").onclick=functio
   $("dlg").addEventListener("close",function(){lastScan=null});$("feph").onclick=function(){photoOne("exp")};$("fqph").onclick=function(){photoOne("qty")};
   $("fxshopmode").onclick=shopMode;$("fxrc").onclick=receipt;$("rcd").addEventListener("close",function(){rcAcc=null});
   $("rcfile").onchange=function(){var f=this.files[0];if(!f)return;dlg("rcd",'<div class="q">Olvasom a blokkot... <b id="rcp">0%</b></div><div class="bar"><b id="rcb" style="width:0%"></b></div><div class="q small" style="margin-top:8px">Első alkalommal pár másodperc, amíg a szövegfelismerő betölt.</div>');
-    rcPrep(f).catch(function(){return f}).then(function(img){return FX.ocrText(img,function(p){$("rcp").textContent=p+"%";$("rcb").style.width=p+"%"},"4")}).then(function(t){reviewReceipt(FX.parseReceipt(t))}).catch(function(e){dlg("rcd",'<div class="warnbox">Nem sikerült beolvasni: '+esc(e.message||e)+"</div>")})};
+    rcPrep(f).catch(function(){return f}).then(function(img){return FX.ocrText(img,function(p){$("rcp").textContent=p+"%";$("rcb").style.width=p+"%"},"4",img.getContext?rcThou:null)}).then(function(t){reviewReceipt(FX.parseReceipt(t))}).catch(function(e){dlg("rcd",'<div class="warnbox">Nem sikerült beolvasni: '+esc(e.message||e)+"</div>")})};
   checkNotify()};
 FX.init();drawAll();
 })();
