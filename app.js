@@ -1,8 +1,8 @@
-var VER="1.37";
+var VER="1.38";
 /* indításkori URL-paraméterek (a sync.js törli őket a címsorból) és platform */
 var BOOTQ=new URLSearchParams(location.search),UA=navigator.userAgent||"";
 var IS_IOS=/iPad|iPhone|iPod/.test(UA)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),IS_IPAD=/iPad/.test(UA)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-var IS_STANDALONE=!!(navigator.standalone||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||/^android-app:/.test(document.referrer));
+var IS_STANDALONE=!!(navigator.standalone||(window.matchMedia&&matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches)||/^android-app:/.test(document.referrer));
 if(IS_IOS)document.documentElement.classList.add("ios");if(IS_STANDALONE)document.documentElement.classList.add("standalone");
 /* ---------- alapok ---------- */
 function $(i){return document.getElementById(i)}
@@ -621,7 +621,7 @@ window.addEventListener("online",checkUpd);
 upd.onclick=function(){if(NEW){NEW.postMessage("skip");return}if(!REG){say("Az automatikus frissítés a weboldalon és a telepített appban működik. Verzió "+VER);return}
   say("Keresem az új verziót...");REG.update().then(function(){setTimeout(function(){if(!NEW)say("A legfrissebb verziót használod ("+VER+"). Az app magától is frissül.")},1500)}).catch(function(){say("Nincs kapcsolat. Az app így is működik offline.")})};
 $("star").onclick=function(){window.open("https://github.com/strattila90-hue/mi-legyen-a-kaja-","_blank","noopener")};
-if(/^android-app:/.test(document.referrer)||matchMedia("(display-mode: standalone)").matches)$("apk").hidden=true;
+if(/^android-app:/.test(document.referrer)||matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches)$("apk").hidden=true;
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();DEF=e});
 inst.onclick=function(){if(DEF){DEF.prompt();DEF=null}else say("Telepítés: böngésző menü, majd Hozzáadás a kezdőképernyőhöz.")};
 window.addEventListener("offline",function(){toast("Offline vagy, az app így is működik.")});

@@ -658,3 +658,7 @@ dialog#kbd.kbfull{height:88dvh}
 #tvfit{margin-top:10px}
 .tvfr{color:var(--ok2);font-weight:700}
 .tvch{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.tvch .chip{padding:5px 2px;font-size:15px;text-align:center}
+/* ---------- v1.38: natív érzet: nincs nagyítás, lehúzós újratöltés, felirat-kijelölés a gombokon ---------- */
+html{touch-action:pan-x pan-y}
+html,body{overscroll-behavior-y:none}
+button,summary,.nav,.sign,.bg,.ic,img{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}

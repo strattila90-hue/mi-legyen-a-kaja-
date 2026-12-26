@@ -38,6 +38,7 @@ Andrej Karpathy megfigyelései alapján (multica-ai/andrej-karpathy-skills), ehh
 | `heti.js` | Bevásárlás-tervező a Boltban: pénz, napok (1–31), létszám, étvágy; a heti menüből a készlet levonásával; „Pénzhez igazítás” |
 | `ui.js` | kompakt fejléc, globális kereső, lebegő + gomb, Napló alfülek (`window.UI`) |
 | `chef-lines.js`, `chef.js` | Apróséf és a szövegtára: alapból csak kérésre beszél; főzés módban külön beállítás szerint (alapból „Sokat dumál”) magától is |
+| `nativ.js` | nagyítás tiltása iOS-en, teljes képernyő a telepített Android appban |
 | `vendor/` | Firebase compat SDK, betűk, `ocr/` (tesseract.js + magyar, a SW nem tárolja előre), `zxing/` (csak szükség esetén töltődik) |
 
 `receptek-hu.json`: feltöltött adatfájl (egységek, receptek), a kód jelenleg nem használja.
