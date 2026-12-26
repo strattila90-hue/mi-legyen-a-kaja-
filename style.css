@@ -8,7 +8,7 @@
 :root[data-theme="dark"]{--bg:#1d1533;--panel:#2d2350;--panel2:#382c63;--ink:#fff1d0;--line:#0e0a1c;--muted:#ddd0f7;--sh:#0e0a1c;--w1:#2f2357;--w2:#1d1533;--chip:#46387a;--glow:rgba(242,163,58,.18);color-scheme:dark}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{font-variant-numeric:tabular-nums slashed-zero;margin:0;background:var(--bg);color:var(--ink);font-family:"KNum","Fredoka",ui-rounded,system-ui,sans-serif;font-size:19px;font-weight:500;line-height:1.4;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));overflow-x:hidden}
+body{font-variant-numeric:tabular-nums;margin:0;background:var(--bg);color:var(--ink);font-family:"KNum","Fredoka",ui-rounded,system-ui,sans-serif;font-size:19px;font-weight:500;line-height:1.4;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));overflow-x:hidden}
 .px{display:block;width:100%;height:100%;image-rendering:pixelated}
 .pf{font-family:"KNum","Pixelify Sans","Fredoka",monospace;letter-spacing:.5px}
 .wrap{max-width:560px;margin:0 auto;padding:calc(58px + env(safe-area-inset-top,0px)) 16px 20px}

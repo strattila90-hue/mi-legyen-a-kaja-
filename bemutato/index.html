@@ -11,11 +11,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Pixelify+Sans:wght@600;700&display=swap" rel="stylesheet">
 <style>
+/* a számok olvasható betűből, mint az appban */
+@font-face{font-family:KNum;font-weight:400 600;font-display:swap;src:url(../vendor/fonts/num-500.woff2) format("woff2");unicode-range:U+30-39}
+@font-face{font-family:KNum;font-weight:601 900;font-display:swap;src:url(../vendor/fonts/num-700.woff2) format("woff2");unicode-range:U+30-39}
 :root{color-scheme:light;--red:#c9381f;--ink:#3a2016;--cream:#fff1d0;--pap:#fffaf0;--yel:#ffd84a;--teal:#1f7f78}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--cream);color:var(--ink);font:500 17px/1.55 Fredoka,ui-rounded,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Pixelify Sans",Fredoka,monospace;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+body{margin:0;background:var(--cream);color:var(--ink);font:500 17px/1.55 KNum,Fredoka,ui-rounded,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:KNum,"Pixelify Sans",Fredoka,monospace;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
 h1{font-size:clamp(40px,7vw,66px)}h2{font-size:clamp(32px,4.6vw,46px)}
 h3{font-size:20px;line-height:1.25;margin:0 0 4px}
 p{margin:14px 0 0;max-width:58ch}
@@ -57,7 +60,7 @@ li{padding-left:30px;position:relative}li::before{content:"";position:absolute;l
 .plan i{display:block;height:16px;border:3px solid var(--ink);background:linear-gradient(#ef9a2c,#ef9a2c) 0/var(--v) 100% no-repeat #fff}
 .off{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 48px;margin-top:30px}
 .off p{margin-top:4px}
-.big{font:700 clamp(46px,7vw,72px)/1 "Pixelify Sans",Fredoka,monospace;color:var(--yel)}
+.big{font:700 clamp(46px,7vw,72px)/1 KNum,"Pixelify Sans",Fredoka,monospace;color:var(--yel)}
 .nums{display:flex;flex-wrap:wrap;gap:20px 56px;margin-top:34px}.nums p{margin:0}
 .steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:32px}
 .steps>div{border:4px solid var(--ink);background:var(--pap);padding:24px;display:flex;flex-direction:column;align-items:flex-start}
